@@ -148,7 +148,13 @@ class Calculator(torch.nn.Module):
         samples[:, 0] = 0
         samples[:, 1] = torch.arange(n_atoms, device=device, dtype=torch.int32)
 
-        neighbor_indices = neighbors.samples.view(["first_atom", "second_atom"]).values
+        neighbor_indices = torch.stack(
+            (
+                neighbors.samples.column("first_atom"),
+                neighbors.samples.column("second_atom"),
+            ),
+            dim=1,
+        )
 
         if device.type == "cpu":
             # move to 64-bit integers, for some reason indexing 64-bit is a lot faster
